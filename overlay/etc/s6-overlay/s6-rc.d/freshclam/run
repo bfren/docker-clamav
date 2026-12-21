@@ -19,5 +19,5 @@ def main [
     let per_day = bf env CLAMAV_FRESH_PER_DAY
     bf write $"Starting ClamAV updater, checking ($per_day) times per day."
     let args = bf-clamav freshclam daemon_args $per_day | append $"--config-file=(bf env CLAMAV_FRESHCLAM_CONF)"
-    bf-s6 svc launch freshclam ...$args
+    bf-s6 svc launch s6-setuidgid clamav freshclam ...$args
 }

@@ -49,6 +49,13 @@ export def services__freshclam_starts_after_database_is_downloaded [] {
     assert equal 1 (ls /etc/bf/init.d | where name =~ 'freshclam' | length)
 }
 
+export def services__freshclam_and_clamd_run_as_clamav [] {
+    for x in ["clamd" "freshclam"] {
+        assert (open --raw $"/etc/s6-overlay/s6-rc.d/($x)/run" | str contains $"svc launch s6-setuidgid clamav ($x) ") $"($x) should not run as root"
+    }
+    assert ("/run/clamav" | path exists) "clamav cannot create /run/clamav, so it must be in the image"
+}
+
 export def services__freshclam_and_clamd_are_enabled [] {
     for x in ["clamd" "freshclam"] {
         assert ($"/etc/s6-overlay/user-bundles.d/user/contents.d/($x)" | path exists) $"($x) should be enabled"

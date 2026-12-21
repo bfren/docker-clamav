@@ -19,6 +19,9 @@ def main [] {
     # download the main database so startup is much quicker (makes for larger image size)
     if (bf env check PUBLISHING) { ^freshclam }
 
+    # create the directory for the socket and PID files - clamd runs as clamav, so can't create it in /run
+    mkdir /run/clamav
+
     # add bf-clamav module to config
     bf config use_mod bf-clamav
 
