@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.7] - 2026-12-21
+
+### Changed
+
+- `/var/lib/clamav` and `/run/clamav` are given to the `clamav` user at every start, including the database in a volume
+  you already have. Don't mount either of them read-only - the container stops if it can't change their ownership.
+- The PID files are now `/run/clamav/clamd.pid` and `/run/clamav/freshclam.pid` (they were in `/run`).
+- Base image updated to `bfren/alpine-s6` [7.1.2](https://github.com/bfren/docker-alpine-s6/blob/v7.1.2/CHANGELOG.md),
+  which moves to Nushell 0.118.0 - your own Nushell scripts may need changes.
+
+### Security
+
+- `clamd` and `freshclam` run as the `clamav` user instead of root
+  ([#190](https://github.com/bfren/docker-clamav/issues/190)). If you ask `clamd` to scan files by path (e.g.
+  `SCAN /files`), `clamav` must be able to read them. Files sent to it (`INSTREAM`) are not affected.
+
 ## [6.0.6] - 2026-12-16
 
 ### Security
@@ -70,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Release images tagged `clamavX.Y…` no longer include the tests module and preinstall script - only `latest` and
   the bare version tags (e.g. `5.2.4`) had them removed before.
 
+[6.0.7]: https://github.com/bfren/docker-clamav/compare/v6.0.6...v6.0.7
 [6.0.6]: https://github.com/bfren/docker-clamav/compare/v6.0.5...v6.0.6
 [6.0.5]: https://github.com/bfren/docker-clamav/compare/v6.0.4...v6.0.5
 [6.0.4]: https://github.com/bfren/docker-clamav/compare/v6.0.3...v6.0.4

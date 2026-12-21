@@ -26,6 +26,7 @@ export def clamd__listens_on_tcp_and_socket [] {
 
     assert ("TCPSocket 3310" in $conf)
     assert ("LocalSocket /run/clamav/clamd.sock" in $conf)
+    assert ("PidFile /run/clamav/clamd.pid" in $conf) "clamd runs as clamav, which cannot write to /run"
 }
 
 export def clamd__runs_in_foreground_using_database [] {
@@ -45,4 +46,6 @@ export def freshclam__updates_database_and_notifies_clamd [] {
 
     assert ("DatabaseDirectory /var/lib/clamav" in $conf)
     assert ("NotifyClamd /etc/clamav/clamd.conf" in $conf) "clamd should reload the database after an update"
+    assert ("DatabaseOwner clamav" in $conf) "the download during init should not run as root"
+    assert ("PidFile /run/clamav/freshclam.pid" in $conf) "freshclam runs as clamav, which cannot write to /run"
 }

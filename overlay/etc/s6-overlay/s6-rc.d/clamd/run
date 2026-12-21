@@ -14,11 +14,11 @@ def main [
     # run checks before executing service
     bf write debug "No pre-run checks required."
 
-    # launch ClamAV service
+    # launch ClamAV service - s6-setuidgid and not clamd's User option, so that clamd never has root's permissions
     bf write "Starting ClamAV."
     let args = [
         "--foreground"
         $"--config-file=(bf env CLAMAV_CLAMD_CONF)"
     ]
-    bf-s6 svc launch clamd ...$args
+    bf-s6 svc launch s6-setuidgid clamav clamd ...$args
 }

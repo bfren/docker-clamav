@@ -39,6 +39,7 @@ docker compose exec clamav sh -c 'echo PING | nc localhost 3310'   # PONG
 * 📡 `clamd` listening on TCP port 3310 and a local socket
 * 🔄 Virus database updated 12 times a day (you choose), and `clamd` reloads it automatically
 * 📦 Database included in published images, so start-up is quick
+* 🔒 `clamd` and `freshclam` run as the non-root `clamav` user
 * 🩺 Health check that pings `clamd`
 * 🧪 Built-in tests
 
@@ -51,9 +52,9 @@ Images are published to Docker Hub (`bfren/clamav`) and Quay.io (`quay.io/bfren/
 | `clamavX.Y`                   | `clamav1.4`       | You want the latest image for a ClamAV version |
 | `clamavX.Y-MAJOR`             | `clamav1.4-6`     | You want updates, but not breaking changes     |
 | `clamavX.Y-MINOR`             | `clamav1.4-6.0`   | You want fixes only - **recommended**          |
-| `clamavX.Y-VERSION`           | `clamav1.4-6.0.6` | You want to pin this image exactly             |
+| `clamavX.Y-VERSION`           | `clamav1.4-6.0.7` | You want to pin this image exactly             |
 | `clamavX.Y.Z`                 | `clamav1.4.7`     | You want an exact ClamAV release               |
-| `latest`, `6`, `6.0`, `6.0.6` |                   | As above, on ClamAV 1.4                        |
+| `latest`, `6`, `6.0`, `6.0.7` |                   | As above, on ClamAV 1.4                        |
 
 A new `MAJOR` version means a breaking change. Before moving to one, read the [changelog](CHANGELOG.md), where each breaking change is marked **Breaking**.
 
@@ -89,7 +90,9 @@ On every start:
 3. `clamd` runs under S6, listening on TCP port 3310 and on `/run/clamav/clamd.sock`. The container stops if it crashes.
 4. `freshclam` runs under S6, checking for updates `BF_CLAMAV_FRESH_PER_DAY` times a day and telling `clamd` to reload after each update. If it stops, S6 starts it again.
 
-Both log to `docker logs`.
+Both run as the `clamav` user and log to `docker logs`. If you ask `clamd` to scan files by path (e.g. `SCAN /files` on a folder you mounted), `clamav` must be able to read them. Files sent over the network or socket (`INSTREAM`) aren't affected.
+
+`/var/lib/clamav` and `/run/clamav` are given to `clamav` at every start (see `ch.d` in [Alpine + S6](https://github.com/bfren/docker-alpine-s6#permissions-chd)), so don't mount either of them read-only.
 
 The health check (every 30 seconds) sends `PING` to port 3310 and expects `PONG`.
 
@@ -103,7 +106,7 @@ The health check (every 30 seconds) sends `PING` to port 3310 and expects `PONG`
 ./generate-dockerfiles.sh   # regenerates the Dockerfiles from Dockerfile.esh
 ```
 
-`/test` runs this image's tests alongside the base images' tests: the generated configuration files, finding the database, the `freshclam` schedule (and its limits), the services and start-up order, and the installed ClamAV version.
+`/test` runs this image's tests alongside the base images' tests: the generated configuration files, finding the database, the `freshclam` schedule (and its limits), the services, their user and start-up order, and the installed ClamAV version.
 
 ## Troubleshooting
 
