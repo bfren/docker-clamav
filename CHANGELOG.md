@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.8] - 2026-12-23
+
+### Changed
+
+- Base image updated to `bfren/alpine-s6` [7.1.3](https://github.com/bfren/docker-alpine-s6/blob/v7.1.3/CHANGELOG.md),
+  which includes `tzdata`, so setting `BF_TZ` no longer needs network access when the container starts.
+  The ClamAV and Alpine versions are unchanged.
+
 ## [6.0.7] - 2026-12-21
 
 ### Changed
@@ -86,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Release images tagged `clamavX.Y…` no longer include the tests module and preinstall script - only `latest` and
   the bare version tags (e.g. `5.2.4`) had them removed before.
 
+[6.0.8]: https://github.com/bfren/docker-clamav/compare/v6.0.7...v6.0.8
 [6.0.7]: https://github.com/bfren/docker-clamav/compare/v6.0.6...v6.0.7
 [6.0.6]: https://github.com/bfren/docker-clamav/compare/v6.0.5...v6.0.6
 [6.0.5]: https://github.com/bfren/docker-clamav/compare/v6.0.4...v6.0.5
